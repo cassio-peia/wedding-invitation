@@ -1,0 +1,134 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidWeddingRsvp(data, rsvpId) {
+      return data.keys().hasAll([
+        'id',
+        'guestName',
+        'status',
+        'guestCount',
+        'comment',
+        'clientToken',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'guestName',
+        'status',
+        'guestCount',
+        'comment',
+        'clientToken',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.id is string
+      && data.id.size() >= 1
+      && data.id.size() <= 64
+      && data.id == rsvpId
+      && data.guestName is string
+      && data.guestName.size() >= 1
+      && data.guestName.size() <= 100
+      && data.status is string
+      && data.status in ['attending', 'declined']
+      && data.guestCount is int
+      && (
+        (data.status == 'attending' && data.guestCount >= 1 && data.guestCount <= 10) ||
+        (data.status == 'declined' && data.guestCount == 0)
+      )
+      && data.comment is string
+      && data.comment.size() <= 500
+      && data.clientToken is string
+      && data.clientToken.size() >= 8
+      && data.clientToken.size() <= 64
+      && data.clientToken.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidWeddingSettings(data, settingId) {
+      return data.keys().hasAll(['id', 'locationName', 'locationRegion', 'heroImage', 'updatedAt'])
+      && data.keys().hasOnly(['id', 'locationName', 'locationRegion', 'heroImage', 'updatedAt'])
+      && data.id is string
+      && data.id == 'main'
+      && data.id == settingId
+      && data.locationName is string
+      && data.locationName.size() >= 1
+      && data.locationName.size() <= 140
+      && data.locationRegion is string
+      && data.locationRegion.size() <= 140
+      && data.heroImage is string
+      && data.heroImage.size() <= 350000
+      && data.updatedAt is timestamp
+      && data.updatedAt == request.time;
+    }
+
+    // Connectivity check endpoint used by startup testConnection()
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Wedding guest RSVPs synced across devices
+    match /weddingRsvps/{rsvpId} {
+      allow get: if isValidId(rsvpId);
+      allow list: if resource.data.status in ['attending', 'declined']
+        && request.query.limit != null
+        && request.query.limit <= 200;
+      allow create: if isValidId(rsvpId)
+        && isValidWeddingRsvp(incoming(), rsvpId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(rsvpId)
+        && isValidWeddingRsvp(incoming(), rsvpId)
+        && incoming().id == existing().id
+        && incoming().clientToken == existing().clientToken
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'guestName',
+          'status',
+          'guestCount',
+          'comment',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(rsvpId)
+        && existing().status in ['attending', 'declined'];
+    }
+
+    // Shared venue location and hero portrait managed by organizer
+    match /weddingSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow create: if isValidId(settingId)
+        && settingId == 'main'
+        && isValidWeddingSettings(incoming(), settingId);
+      allow update: if isValidId(settingId)
+        && settingId == 'main'
+        && isValidWeddingSettings(incoming(), settingId)
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'locationName',
+          'locationRegion',
+          'heroImage',
+          'updatedAt'
+        ]);
+    }
+  }
+}

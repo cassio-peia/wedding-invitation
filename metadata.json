@@ -1,0 +1,6 @@
+{
+  "name": "Ella & Luca — 29.08.2027",
+  "description": "An editorial digital wedding invitation for Ella & Luca at Isola del Garda, Lake Garda, Italy on 29 August 2027.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

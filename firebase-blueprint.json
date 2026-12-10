@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "WeddingRsvpEntry": {
+      "title": "WeddingRsvpEntry",
+      "description": "Guest RSVP submission for Ella & Luca wedding (29.08.2027) synced across devices.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique RSVP document identifier.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "guestName": {
+          "type": "string",
+          "description": "Full name of the invited guest.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "description": "Attendance status.",
+          "enum": ["attending", "declined"]
+        },
+        "guestCount": {
+          "type": "integer",
+          "description": "Number of attending guests (0 if declined, 1-10 if attending)."
+        },
+        "comment": {
+          "type": "string",
+          "description": "Optional guest note or warm wish.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "clientToken": {
+          "type": "string",
+          "description": "Client-scoped token for updating a submitted response.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "guestName",
+        "status",
+        "guestCount",
+        "comment",
+        "clientToken",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WeddingSettings": {
+      "title": "WeddingSettings",
+      "description": "Shared wedding venue location and hero portrait editable from Organizer Space.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Fixed document key ('main').",
+          "pattern": "^main$"
+        },
+        "locationName": {
+          "type": "string",
+          "description": "Primary venue name shown to guests.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "locationRegion": {
+          "type": "string",
+          "description": "Region / secondary venue line.",
+          "minLength": 0,
+          "maxLength": 140
+        },
+        "heroImage": {
+          "type": "string",
+          "description": "Main hero portrait URL or compressed data URI.",
+          "minLength": 0,
+          "maxLength": 350000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "locationName", "locationRegion", "heroImage", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/weddingRsvps/{rsvpId}": {
+      "schema": {
+        "$ref": "#/entities/WeddingRsvpEntry"
+      },
+      "description": "Guest RSVP submissions synced in real time across devices."
+    },
+    "/weddingSettings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/WeddingSettings"
+      },
+      "description": "Organizer-editable venue location and hero portrait."
+    }
+  }
+}

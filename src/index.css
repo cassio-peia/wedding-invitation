@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", "Playfair Display", "ALK Life", Georgia, serif;
+  --font-display: "Playfair Display", "Cormorant Garamond", "ALK Life", Georgia, serif;
+  --font-script: "Great Vibes", "ALK Life", "Cormorant Garamond", cursive;
+  --font-sans: "Plus Jakarta Sans", "FiraGO", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --color-oxblood: #3B070C;
+  --color-burgundy: #4A0B11;
+  --color-oxblood-deep: #290408;
+  --color-ivory: #F5EFEA;
+  --color-ivory-soft: #EFE6DE;
+  --color-blush: #D8B4B8;
+  --color-rose-muted: #B68A8E;
+  --color-espresso: #331317;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #3B070C;
+    color: #F5EFEA;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #3B070C;
+    color: #F5EFEA;
+    overflow-x: clip;
+  }
+}
+
+/* Subtle velvet-silk editorial vignette without heavy blur filters */
+.oxblood-canvas {
+  background-color: #3B070C;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(105, 18, 28, 0.42) 0%, transparent 72%),
+    radial-gradient(ellipse 70% 45% at 50% 100%, rgba(30, 3, 6, 0.55) 0%, transparent 75%);
+}
+
+.ivory-paper-card {
+  background-color: #F5EFEA;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.45) 0%, transparent 60%),
+    radial-gradient(circle at 80% 85%, rgba(216, 180, 184, 0.16) 0%, transparent 65%);
+  color: #3B070C;
+}
+
+.font-script-title {
+  font-family: "Great Vibes", "ALK Life", "Cormorant Garamond", cursive;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.font-editorial-serif {
+  font-family: "Playfair Display", "Cormorant Garamond", "ALK Life", Georgia, serif;
+}
+
+.font-editorial-body {
+  font-family: "Cormorant Garamond", "Playfair Display", "FiraGO", Georgia, serif;
+}
+
+/* Dedicated upright calligraphic + clean Georgian editorial typography */
+html[lang="ka"] {
+  font-family: "FiraGO", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html[lang="ka"] .font-script-title {
+  font-family: "ALK Life", "FiraGO", serif;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+html[lang="ka"] .font-editorial-serif {
+  font-family: "ALK Life", "FiraGO", serif;
+  font-style: normal;
+}
+
+html[lang="ka"] .font-editorial-body {
+  font-family: "FiraGO", sans-serif;
+  font-style: normal;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+html[lang="ka"] [class*="tracking-"] {
+  letter-spacing: 0.02em;
+}
+
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl-spin {
+  animation: vinyl-spin 11s linear infinite;
+}
+
+.animate-vinyl-paused {
+  animation: vinyl-spin 11s linear infinite;
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-vinyl-spin,
+  .animate-vinyl-paused {
+    animation: none;
+  }
+}
