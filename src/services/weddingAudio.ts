@@ -6,7 +6,7 @@ interface MelodyStep {
 
 class WeddingVinylAudioPlayer {
   private audio: HTMLAudioElement | null = null;
-  private readonly audioSrc = 'src/services/Untitled Session 1_mixdown.mp3'; // ჩააგდე ფაილი public/audio/marry-you.mp3-ზე
+  private readonly audioSrc = '/assets/aistudio/audio/Untitled Session 1_mixdown.mp3';
 
   private ctx: AudioContext | null = null;
   private timerId: number | null = null;
